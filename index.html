@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion des sorties magasin — Pièces de rechange</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ TOAST NOTIFICATIONS ============ -->
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<!-- ============ APP SHELL ============ -->
+<div class="app-shell">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+          <rect x="3" y="8" width="26" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+          <path d="M3 13H29" stroke="currentColor" stroke-width="2"/>
+          <path d="M11 8V5.5C11 4.67 11.67 4 12.5 4H19.5C20.33 4 21 4.67 21 5.5V8" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>TESCA - MAGASIN</strong>
+        <span>Gestion des sorties</span>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav" aria-label="Navigation principale">
+      <button class="nav-item is-active" data-view="dashboard">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="9" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="12" width="7" height="9" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="16" width="7" height="5" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+        <span>Tableau de bord</span>
+      </button>
+      <button class="nav-item" data-view="bons">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 2.5H15L19 6.5V21.5H6V2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 11H16M9 15H16M9 7H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Bons de sortie</span>
+      </button>
+      <button class="nav-item" data-view="new-bon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Nouveau bon de sortie</span>
+      </button>
+      <button class="nav-item" data-view="historique">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12L15 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span>Historique</span>
+      </button>
+      <button class="nav-item" data-view="pieces">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 2 3 6.5 12 11 21 6.5 12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 12 12 16.5 21 12M3 17 12 21.5 21 17" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <span>Pièces de rechange</span>
+      </button>
+      <button class="nav-item" data-view="parametres">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13a7.9 7.9 0 0 0 0-2l2-1.5-2-3.4-2.4.6a8 8 0 0 0-1.7-1L15 3h-4l-.3 2.6a8 8 0 0 0-1.7 1l-2.4-.6-2 3.4L6.6 11a7.9 7.9 0 0 0 0 2l-2 1.5 2 3.4 2.4-.6a8 8 0 0 0 1.7 1L11 21h4l.3-2.6a8 8 0 0 0 1.7-1l2.4.6 2-3.4-2-1.6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span>Paramètres</span>
+      </button>
+    </nav>
+
+    <div class="sidebar__footer">
+      <div class="mini-status">
+        <span class="dot dot--ok"></span>
+        Système opérationnel
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN COLUMN ============ -->
+  <div class="main-col">
+
+    <!-- ============ HEADER ============ -->
+    <header class="topbar">
+      <button class="icon-btn topbar__burger" id="burgerBtn" aria-label="Ouvrir le menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 6H20M4 12H20M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+
+      <h1 class="topbar__title" id="viewTitle">Tableau de bord</h1>
+
+      <div class="topbar__actions">
+        <button class="icon-btn" aria-label="Notifications">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M6 10a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5H4.5S6 14 6 10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span class="icon-btn__badge">3</span>
+        </button>
+        <div class="user-chip">
+          <div class="user-chip__avatar">CH</div>
+          <div class="user-chip__meta">
+            <strong>Chaimae</strong>
+            <span>Magasinier — Site Tanger</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ VIEWS ============ -->
+    <main class="view-area">
+
+      <!-- ---------- DASHBOARD ---------- -->
+      <section class="view is-active" id="view-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--wait">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3.2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="kpi-card__value" data-stat="attente" data-count="12">0</div>
+            <div class="kpi-card__label">Bons en attente</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--ok">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12.5 10.8 15.3 16 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="kpi-card__value" data-stat="valide" data-count="48">0</div>
+            <div class="kpi-card__label">Bons validés</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--refuse">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="kpi-card__value" data-stat="refuse" data-count="3">0</div>
+            <div class="kpi-card__label">Bons refusés</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-card__icon kpi-card__icon--out">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 12h11M11 7l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="kpi-card__value" data-stat="sortie" data-count="35">0</div>
+            <div class="kpi-card__label">Sorties effectuées</div>
+          </div>
+        </div>
+
+        <!-- ---------- CIRCUIT DE TRAITEMENT (workflow complet) ---------- -->
+        <div class="panel">
+          <div class="panel__head">
+            <div>
+              <h2>Circuit de traitement d'un bon de sortie</h2>
+              <p class="panel__subtitle">Du dépôt de la demande jusqu'à la sortie physique de la pièce, avec vérification du stock par le magasinier.</p>
+            </div>
+            <div class="wf-controls">
+              <button class="btn btn--primary btn--sm" id="wfStartBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M7 4.5v15l13-7.5-13-7.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                Lancer le test du circuit
+              </button>
+              <button class="btn btn--ghost btn--sm" id="wfResetBtn">Réinitialiser</button>
+            </div>
+          </div>
+
+          <p class="wf-status" id="wfStatus">Cliquez sur « Lancer le test du circuit » pour simuler le parcours d'un bon, étape par étape.</p>
+
+          <!-- role legend so the client instantly reads who does what -->
+          <div class="wf-legend">
+            <span class="wf-legend__item"><span class="wf-legend__dot wf-legend__dot--demandeur"></span>Demandeur</span>
+            <span class="wf-legend__item"><span class="wf-legend__dot wf-legend__dot--responsable"></span>Responsable</span>
+            <span class="wf-legend__item"><span class="wf-legend__dot wf-legend__dot--magasinier"></span>Magasinier</span>
+          </div>
+
+          <div class="wf-diagram" id="wfDiagram">
+
+            <!-- 1. Demandeur -->
+            <div class="wf-node" data-node="demandeur" data-role="demandeur">
+              <div class="wf-node__icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c1-4 4-6 7.5-6s6.5 2 7.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div class="wf-node__text">
+                <strong>Demandeur</strong>
+                <span>Technicien / opérateur — formule le besoin</span>
+              </div>
+            </div>
+
+            <div class="wf-arrow" data-arrow="a1"><span>1 — remplit et signe le bon</span></div>
+
+            <!-- 2. Bon de sortie -->
+            <div class="wf-node" data-node="bon" data-role="demandeur">
+              <div class="wf-node__icon wf-node__icon--doc">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 2.5H15L19 6.5V21.5H6V2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 11H16M9 15H16M9 7H12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div class="wf-node__text">
+                <strong>Bon de sortie créé</strong>
+                <span>Codes, désignations, quantités, centre de coût</span>
+              </div>
+            </div>
+
+            <div class="wf-arrow" data-arrow="a2"><span>2 — envoi pour approbation</span></div>
+
+            <!-- 3. Responsable -->
+            <div class="wf-node" data-node="responsable" data-role="responsable">
+              <div class="wf-node__icon wf-node__icon--manager">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.6" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20c1-4 4-6 7.5-6s6.5 2 7.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 3.5v1.4M9.6 4.6l.9 1M14.4 4.6l-.9 1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+              <div class="wf-node__text">
+                <strong>Responsable</strong>
+                <span>Vérifie la légitimité de la demande et signe le visa</span>
+              </div>
+            </div>
+
+            <!-- decision buttons, shown while awaiting the responsable's choice -->
+            <div class="wf-decision" id="wfDecision" hidden>
+              <button class="btn btn--outline btn--sm" id="wfRefuseBtn">Simuler un refus ❌</button>
+              <button class="btn btn--primary btn--sm" id="wfValidateBtn">Simuler une validation ✅</button>
+            </div>
+
+            <!-- branch: refused (dead end) vs validated (continues to storekeeper) -->
+            <div class="wf-branch">
+              <div class="wf-branch__arm wf-branch__arm--refuse">
+                <div class="wf-arrow wf-arrow--branch" data-arrow="aRefuse"><span>refusé</span></div>
+                <div class="wf-node wf-node--terminal" data-node="refuse" data-role="responsable">
+                  <div class="wf-node__icon wf-node__icon--refuse">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="wf-node__text">
+                    <strong>Refusé</strong>
+                    <span>Circuit terminé — la pièce ne sort pas, le demandeur est notifié</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wf-branch__arm wf-branch__arm--valide">
+                <div class="wf-arrow wf-arrow--branch" data-arrow="aValide"><span>validé</span></div>
+                <div class="wf-node" data-node="valide" data-role="responsable">
+                  <div class="wf-node__icon wf-node__icon--ok">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M8 12.5 10.8 15.3 16 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                  <div class="wf-node__text">
+                    <strong>Validé</strong>
+                    <span>Bon transmis au magasin</span>
+                  </div>
+                </div>
+
+                <div class="wf-arrow" data-arrow="a3"><span>3 — transmission au magasin</span></div>
+
+                <!-- Magasinier: checks stock BEFORE handing anything over -->
+                <div class="wf-node" data-node="magasinier" data-role="magasinier">
+                  <div class="wf-node__icon wf-node__icon--box">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 7l8 4 8-4M12 11v10" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                  </div>
+                  <div class="wf-node__text">
+                    <strong>Magasinier</strong>
+                    <span>Vérifie la disponibilité physique en stock</span>
+                  </div>
+                </div>
+
+                <!-- second decision: stock check, shown once we reach the magasinier -->
+                <div class="wf-decision" id="wfStockDecision" hidden>
+                  <button class="btn btn--outline btn--sm" id="wfRuptureBtn">Simuler une rupture de stock ⚠️</button>
+                  <button class="btn btn--primary btn--sm" id="wfDisponibleBtn">Simuler stock disponible ✅</button>
+                </div>
+
+                <div class="wf-branch wf-branch--stock">
+                  <div class="wf-branch__arm wf-branch__arm--rupture">
+                    <div class="wf-arrow wf-arrow--branch" data-arrow="aRupture"><span>rupture de stock</span></div>
+                    <div class="wf-node wf-node--terminal" data-node="rupture" data-role="magasinier">
+                      <div class="wf-node__icon wf-node__icon--refuse">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 8v5M12 16.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>
+                      </div>
+                      <div class="wf-node__text">
+                        <strong>Rupture de stock</strong>
+                        <span>Bon mis en attente de réapprovisionnement — le demandeur est informé</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="wf-branch__arm wf-branch__arm--disponible">
+                    <div class="wf-arrow wf-arrow--branch" data-arrow="aDisponible"><span>stock disponible</span></div>
+                    <div class="wf-node" data-node="preparation" data-role="magasinier">
+                      <div class="wf-node__icon wf-node__icon--box">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </div>
+                      <div class="wf-node__text">
+                        <strong>Préparation</strong>
+                        <span>Sortie de la pièce du stock, visa du magasinier</span>
+                      </div>
+                    </div>
+
+                    <div class="wf-arrow" data-arrow="a4"><span>4 — remise de la pièce</span></div>
+
+                    <div class="wf-node wf-node--terminal" data-node="sortie" data-role="magasinier">
+                      <div class="wf-node__icon wf-node__icon--out">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 12h11M11 7l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                      </div>
+                      <div class="wf-node__text">
+                        <strong>Sortie effectuée</strong>
+                        <span>Circuit terminé — pièce remise au demandeur</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">
+            <h2>Demandes récentes</h2>
+            <button class="btn btn--ghost btn--sm" data-goto="historique">Voir tout l'historique</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="recentTable">
+              <thead>
+                <tr>
+                  <th>N° Bon</th><th>Date</th><th>Demandeur</th><th>Service</th><th>Articles</th><th>Statut</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody><!-- injected by script.js --></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- BONS DE SORTIE (liste) ---------- -->
+      <section class="view" id="view-bons">
+        <div class="panel">
+          <div class="panel__head">
+            <h2>Tous les bons de sortie</h2>
+            <button class="btn btn--primary btn--sm" data-goto="new-bon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+              Nouveau bon
+            </button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="bonsTable">
+              <thead>
+                <tr>
+                  <th>N° Bon</th><th>Date</th><th>Demandeur</th><th>Service</th><th>Articles</th><th>Statut</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody><!-- injected by script.js --></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- NOUVEAU BON DE SORTIE ---------- -->
+      <section class="view" id="view-new-bon">
+
+        <div class="form-header">
+          <div>
+            <h2 class="form-header__title">Nouveau Bon de Sortie — Pièce de Rechange</h2>
+            <p class="form-header__sub">Renseignez les informations ci-dessous puis envoyez la demande pour validation.</p>
+          </div>
+          <div class="form-header__bonid">
+            <span>N° du bon</span>
+            <strong id="bonNumberDisplay">BS-2026-0001</strong>
+          </div>
+        </div>
+
+        <form id="bonForm" novalidate>
+
+          <!-- header info -->
+          <div class="panel">
+            <div class="panel__head panel__head--tight"><h3>Informations générales</h3></div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="fDate">Date <span class="req">*</span></label>
+                <input type="date" id="fDate" name="date" required>
+                <span class="field__error">La date est requise.</span>
+              </div>
+              <div class="field">
+                <label for="fSite">Site <span class="req">*</span></label>
+                <select id="fSite" name="site" required>
+                  <option value="">Sélectionner un site</option>
+                  <option>Tanger — Site industriel</option>
+                  <option>Casablanca — Zone logistique</option>
+                  <option>Kénitra — Atelier central</option>
+                </select>
+                <span class="field__error">Le site est requis.</span>
+              </div>
+              <div class="field">
+                <label for="fService">Service <span class="req">*</span></label>
+                <select id="fService" name="service" required>
+                  <option value="">Sélectionner un service</option>
+                  <option>Maintenance mécanique</option>
+                  <option>Maintenance électrique</option>
+                  <option>Production</option>
+                  <option>Qualité</option>
+                </select>
+                <span class="field__error">Le service est requis.</span>
+              </div>
+              <div class="field">
+                <label for="fDemandeur">Demandeur <span class="req">*</span></label>
+                <input type="text" id="fDemandeur" name="demandeur" placeholder="Nom et prénom" required>
+                <span class="field__error">Le demandeur est requis.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- parts table -->
+          <div class="panel">
+            <div class="panel__head panel__head--tight">
+              <h3>Pièces demandées</h3>
+              <button type="button" class="btn btn--ghost btn--sm" id="addRowBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                Ajouter une pièce
+              </button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table parts-table" id="partsTable">
+                <thead>
+                  <tr>
+                    <th style="width:14%">Code</th>
+                    <th>Désignation</th>
+                    <th style="width:11%">Quantité</th>
+                    <th style="width:16%">Centre de coût</th>
+                    <th style="width:48px"></th>
+                  </tr>
+                </thead>
+                <tbody id="partsTableBody"><!-- rows injected --></tbody>
+              </table>
+            </div>
+            <p class="parts-empty" id="partsEmpty" hidden>Aucune pièce ajoutée. Cliquez sur « Ajouter une pièce » pour commencer.</p>
+          </div>
+
+          <!-- workflow -->
+          <div class="panel">
+            <div class="panel__head panel__head--tight"><h3>Circuit de validation</h3></div>
+
+            <ol class="stepper" id="stepper">
+              <li class="stepper__step is-done">
+                <span class="stepper__dot"></span>
+                <span class="stepper__label">Brouillon</span>
+              </li>
+              <li class="stepper__step is-active">
+                <span class="stepper__dot"></span>
+                <span class="stepper__label">En attente de validation</span>
+              </li>
+              <li class="stepper__step">
+                <span class="stepper__dot"></span>
+                <span class="stepper__label">Validé — vérif. stock</span>
+              </li>
+              <li class="stepper__step">
+                <span class="stepper__dot"></span>
+                <span class="stepper__label">Sortie magasin</span>
+              </li>
+            </ol>
+
+            <div class="approval-grid">
+              <div><span>Demandeur</span><strong id="apDemandeur">—</strong></div>
+              <div><span>Responsable</span><strong>Karim El Amrani</strong></div>
+              <div><span>Date de demande</span><strong id="apDate">—</strong></div>
+              <div><span>Statut</span><strong><span class="badge badge--wait">En attente de validation</span></strong></div>
+            </div>
+          </div>
+
+          <!-- actions -->
+          <div class="form-actions">
+            <button type="button" class="btn btn--ghost" id="cancelBtn">Annuler</button>
+            <button type="button" class="btn btn--outline" id="draftBtn">Enregistrer comme brouillon</button>
+            <button type="button" class="btn btn--primary" id="sendBtn">Envoyer la demande</button>
+          </div>
+
+        </form>
+
+        <!-- ---------- PAPER PREVIEW ---------- -->
+        <div class="panel preview-panel">
+          <div class="panel__head panel__head--tight">
+            <h3>Aperçu du bon</h3>
+            <div class="preview-panel__actions">
+              <button class="btn btn--ghost btn--sm" id="printBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7v-7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                Imprimer
+              </button>
+              <button class="btn btn--outline btn--sm" id="pdfBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                Télécharger PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="paper-wrap">
+            <div class="paper" id="paperPreview">
+              <div class="paper__perf" aria-hidden="true"></div>
+              <div class="paper__inner">
+                <div class="paper__masthead">
+                  <div class="paper__logo" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" width="26" height="26" fill="none">
+                      <rect x="3" y="8" width="26" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+                      <path d="M3 13H29" stroke="currentColor" stroke-width="2"/>
+                      <path d="M11 8V5.5C11 4.67 11.67 4 12.5 4H19.5C20.33 4 21 4.67 21 5.5V8" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </div>
+                  <div class="paper__titles">
+                    <h4>BON DE SORTIE MAGASIN</h4>
+                    <p>PIÈCE DE RECHANGE</p>
+                  </div>
+                  <div class="paper__num">
+                    <span>N°</span>
+                    <strong id="pvNum">BS-2026-0001</strong>
+                  </div>
+                </div>
+
+                <div class="paper__meta">
+                  <div><span>Date</span><strong id="pvDate">—</strong></div>
+                  <div><span>Site</span><strong id="pvSite">—</strong></div>
+                  <div><span>Service</span><strong id="pvService">—</strong></div>
+                  <div><span>Demandeur</span><strong id="pvDemandeur">—</strong></div>
+                </div>
+
+                <table class="paper__table">
+                  <thead>
+                    <tr><th>Code</th><th>Désignation</th><th>Qté</th><th>C. coût</th></tr>
+                  </thead>
+                  <tbody id="pvPartsBody"><!-- injected --></tbody>
+                </table>
+
+                <div class="paper__signatures">
+                  <div class="paper__signbox">
+                    <span>Demandeur</span>
+                    <div class="paper__signline"></div>
+                  </div>
+                  <div class="paper__signbox paper__signbox--stamp">
+                    <span>Visa Responsable</span>
+                    <div class="paper__stamp">EN ATTENTE</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ---------- HISTORIQUE ---------- -->
+      <section class="view" id="view-historique">
+        <div class="panel">
+          <div class="panel__head">
+            <h2>Historique des bons de sortie</h2>
+          </div>
+
+          <div class="filters-bar">
+            <div class="field field--compact">
+              <label for="filtSearch">Recherche</label>
+              <input type="text" id="filtSearch" placeholder="N° de bon…">
+            </div>
+            <div class="field field--compact">
+              <label for="filtDate">Date</label>
+              <input type="date" id="filtDate">
+            </div>
+            <div class="field field--compact">
+              <label for="filtSite">Site</label>
+              <select id="filtSite">
+                <option value="">Tous les sites</option>
+                <option>Tanger — Site industriel</option>
+                <option>Casablanca — Zone logistique</option>
+                <option>Kénitra — Atelier central</option>
+              </select>
+            </div>
+            <div class="field field--compact">
+              <label for="filtService">Service</label>
+              <select id="filtService">
+                <option value="">Tous les services</option>
+                <option>Maintenance mécanique</option>
+                <option>Maintenance électrique</option>
+                <option>Production</option>
+                <option>Qualité</option>
+              </select>
+            </div>
+            <div class="field field--compact">
+              <label for="filtDemandeur">Demandeur</label>
+              <input type="text" id="filtDemandeur" placeholder="Nom…">
+            </div>
+            <div class="field field--compact">
+              <label for="filtStatut">Statut</label>
+              <select id="filtStatut">
+                <option value="">Tous les statuts</option>
+                <option value="brouillon">Brouillon</option>
+                <option value="attente">En attente</option>
+                <option value="valide">Validé</option>
+                <option value="refuse">Refusé</option>
+                <option value="sortie">Sortie effectuée</option>
+              </select>
+            </div>
+            <button class="btn btn--ghost btn--sm" id="resetFiltersBtn">Réinitialiser</button>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table" id="historyTable">
+              <thead>
+                <tr>
+                  <th>N° Bon</th><th>Date</th><th>Site</th><th>Demandeur</th><th>Service</th><th>Articles</th><th>Statut</th>
+                </tr>
+              </thead>
+              <tbody><!-- injected by script.js --></tbody>
+            </table>
+          </div>
+          <p class="parts-empty" id="historyEmpty" hidden>Aucun résultat pour ces filtres.</p>
+        </div>
+      </section>
+
+      <!-- ---------- PIECES DE RECHANGE ---------- -->
+      <section class="view" id="view-pieces">
+        <div class="panel">
+          <div class="panel__head">
+            <h2>Catalogue des pièces de rechange</h2>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="piecesTable">
+              <thead>
+                <tr><th>Code</th><th>Désignation</th><th>Stock</th><th>Unité</th><th>Centre de coût habituel</th></tr>
+              </thead>
+              <tbody><!-- injected --></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- PARAMETRES ---------- -->
+      <section class="view" id="view-parametres">
+        <div class="panel">
+          <div class="panel__head"><h2>Paramètres</h2></div>
+          <div class="empty-state">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M19.4 13a7.9 7.9 0 0 0 0-2l2-1.5-2-3.4-2.4.6a8 8 0 0 0-1.7-1L15 3h-4l-.3 2.6a8 8 0 0 0-1.7 1l-2.4-.6-2 3.4L6.6 11a7.9 7.9 0 0 0 0 2l-2 1.5 2 3.4 2.4-.6a8 8 0 0 0 1.7 1L11 21h4l.3-2.6a8 8 0 0 0 1.7-1l2.4.6 2-3.4-2-1.6Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            <h3>Aucun paramètre configurable</h3>
+            <p>Cette section est prévue pour la configuration des sites, services et droits d'accès dans une prochaine version.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ CONFIRM SEND MODAL ============ -->
+<div class="modal-overlay" id="sendModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sendModalTitle">
+    <h3 id="sendModalTitle">Confirmer l'envoi ?</h3>
+    <p>Voulez-vous envoyer ce bon de sortie pour validation ?</p>
+    <div class="modal__actions">
+      <button class="btn btn--ghost" data-close-modal="sendModal">Annuler</button>
+      <button class="btn btn--primary" id="confirmSendBtn">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DELETE ROW CONFIRM MODAL ============ -->
+<div class="modal-overlay" id="deleteRowModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteRowTitle">
+    <h3 id="deleteRowTitle">Supprimer cette pièce ?</h3>
+    <p>Cette ligne sera retirée du bon de sortie. Cette action est irréversible.</p>
+    <div class="modal__actions">
+      <button class="btn btn--ghost" data-close-modal="deleteRowModal">Annuler</button>
+      <button class="btn btn--danger" id="confirmDeleteRowBtn">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
